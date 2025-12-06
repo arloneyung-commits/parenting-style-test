@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <title>父母教養方式問卷（兒童版 PSDQ-Short）</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-light: #dbeafe;
+      --danger: #dc2626;
+      --bg: #f9fafb;
+      --text: #111827;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 1rem 1.25rem 3rem;
+    }
+    h1, h2, h3 {
+      margin-top: 1rem;
+      margin-bottom: 0.5rem;
+    }
+    h1 { font-size: 1.6rem; }
+    h2 { font-size: 1.2rem; margin-top: 1.5rem; }
+    p { margin: 0.25rem 0 0.5rem; }
+
+    .card {
+      background: white;
+      border-radius: 0.75rem;
+      padding: 1rem 1.25rem;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+      margin-top: 0.75rem;
+    }
+
+    .scale-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      margin-bottom: 0.5rem;
+    }
+    .badge {
+      border-radius: 999px;
+      padding: 0.2rem 0.7rem;
+      background: var(--primary-light);
+      color: #1d4ed8;
+      font-weight: 500;
+    }
+
+    .question {
+      border-bottom: 1px solid #e5e7eb;
+      padding: 0.5rem 0;
+    }
+    .question:last-child { border-bottom: none; }
+    .q-title {
+      font-weight: 500;
+      margin-bottom: 0.25rem;
+    }
+    .options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem 0.9rem;
+      font-size: 0.9rem;
+    }
+    .option-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      cursor: pointer;
+    }
+
+    @media (max-width: 600px) {
+      .options {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      border-radius: 999px;
+      border: none;
+      padding: 0.6rem 1.3rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 0.75rem;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: #1d4ed8;
+    }
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #374151;
+      margin-left: 0.5rem;
+    }
+
+    .error {
+      color: var(--danger);
+      font-size: 0.9rem;
+      margin-top: 0.25rem;
+    }
+
+    .results {
+      margin-top: 1rem;
+    }
+    .results h2 {
+      margin-top: 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.5rem;
+      font-size: 0.9rem;
+    }
+    th, td {
+      border: 1px solid #e5e7eb;
+      padding: 0.4rem 0.5rem;
+      text-align: left;
+    }
+    th {
+      background: #f3f4f6;
+      font-weight: 600;
+    }
+    .tag {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 0.1rem 0.6rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: #eef2ff;
+      color: #3730a3;
+    }
+    .note {
+      font-size: 0.85rem;
+      color: #4b5563;
+      margin-top: 0.5rem;
+    }
+    .highlight {
+      background: #fef3c7;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>父母教養方式問卷（兒童版 PSDQ-Short）</h1>
+    <div class="card">
+      <p>
+        以下問題是想了解：在你眼中，父母平常是怎樣對待你的。
+        請你按「平時最常見的情況」去作答，沒有標準答案，請依你真實的感受來回答。
+      </p>
+      <div class="scale-legend">
+        <span class="badge">1 = 從不</span>
+        <span class="badge">2 = 很少</span>
+        <span class="badge">3 = 間中</span>
+        <span class="badge">4 = 通常</span>
+        <span class="badge">5 = 經常</span>
+      </div>
+    </div>
+
+    <form id="psdqForm" class="card">
+      <div id="questions"></div>
+      <div id="error" class="error"></div>
+      <button type="button" class="btn btn-primary" onclick="calculateScores()">
+        計算結果
+      </button>
+      <button type="button" class="btn btn-secondary" onclick="resetForm()">
+        重新作答
+      </button>
+    </form>
+
+    <div id="results" class="card results" style="display:none;"></div>
+  </div>
+
+  <script>
+    // --- 問題資料 ---
+    const questions = [
+      "我的父母會回應我的感受及需要。",
+      "我的父母會以體罰作為懲罰我的方式。",
+      "在要求我做事前，父母會顧及我的想法。",
+      "當我詢問為甚麼必須服從的時候，父母會對我說：「因為我說的。」",
+      "父母會向我解釋，他們對我行為好壞有怎樣的感受。",
+      "當我不聽話的時候，父母會打我的屁股。",
+      "父母會鼓勵我談及我的煩惱。",
+      "我覺得父母好像很難管教我。",
+      "即使跟我意見分歧，父母也會鼓勵我表達自己的想法。",
+      "在沒有充分解釋之下，父母會把我原本享有的特權拿走，藉以懲罰我。",
+      "父母很著重規矩背後的理由，會跟我說明。",
+      "當我難過的時候，父母會給予我安慰及諒解。",
+      "當我做錯事的時候，父母會對著我吼叫。",
+      "當我表現好的時候，父母會給予我讚賞。",
+      "當我對一些事情有所騷動（例如鬧情緒、發脾氣），父母會向我屈服。",
+      "父母會對我爆發怒氣。",
+      "父母以懲罰作為恐嚇我的手段，但不一定真的去做。",
+      "當父母為家庭進行計劃時，會顧及我的喜好。",
+      "當我不聽話的時候，父母會狠狠抓住我。",
+      "父母會向我提出要懲罰我，但卻沒有真正地進行。",
+      "父母會鼓勵我表達自己的想法，以示尊重我的意見。",
+      "父母會讓我對家規提供意見。",
+      "為了令我進步，父母會責罵及批評我。",
+      "父母對我很溺愛。",
+      "父母會向我說明必須遵守規矩的原因。",
+      "在沒有充分理由下，父母會以威脅作為懲罰我。",
+      "我與父母之間會有溫暖及親密的時刻。",
+      "在沒有充分理由下，父母會以拖延（例如拖延讓我做想做的事）作為懲罰我。",
+      "父母會鼓勵我討論自己行為的後果。",
+      "當我未能達到父母要求的時候，他們會責罵或批評我。",
+      "父母會向我解釋我行為的後果。",
+      "當我行為不當的時候，父母會打我的耳光。"
+    ];
+
+    // 分量表對應的題號（以 1 為起點）
+    const subscales = {
+      connection: {      // 連繫
+        label: "連繫（Connection）",
+        items: [1, 7, 12, 14, 27]
+      },
+      autonomy: {        // 自主性
+        label: "自主性（Autonomy granting）",
+        items: [3, 9, 18, 21, 22]
+      },
+      regulation: {      // 規制
+        label: "規制（Regulation / reasoning）",
+        items: [5, 11, 25, 29, 31]
+      },
+      verbal: {          // 口頭敵意
+        label: "口頭敵意（Verbal hostility）",
+        items: [13, 16, 23, 30]
+      },
+      physical: {        // 肢體脅迫
+        label: "肢體脅迫（Physical coercion）",
+        items: [2, 6, 19, 32]
+      },
+      punitive: {        // 無理懲罰
+        label: "無理懲罰（Punitive non‑reasoning）",
+        items: [4, 10, 26, 28]
+      },
+      permissive: {      // 放縱
+        label: "放縱（Permissiveness）",
+        items: [8, 15, 17, 20, 24]
+      }
+    };
+
+    // 三大教養風格對應題目
+    const styles = {
+      authoritative: {
+        label: "權威式教養（Authoritative）",
+        items: [1,3,5,7,9,11,12,14,18,21,22,25,27,29,31]
+      },
+      authoritarian: {
+        label: "專制式教養（Authoritarian）",
+        items: [2,4,6,10,13,16,19,23,26,28,30,32]
+      },
+      permissive: {
+        label: "寬鬆／溺愛式教養（Permissive）",
+        items: [8,15,17,20,24]
+      }
+    };
+
+    // 動態產生題目
+    function renderQuestions() {
+      const container = document.getElementById("questions");
+      container.innerHTML = "";
+      questions.forEach((text, index) => {
+        const qNum = index + 1;
+        const div = document.createElement("div");
+        div.className = "question";
+        div.innerHTML = `
+          <div class="q-title">${qNum}. ${text}</div>
+          <div class="options">
+            ${[1,2,3,4,5].map(v => `
+              <label class="option-label">
+                <input type="radio" name="q${qNum}" value="${v}">
+                ${v}
+              </label>
+            `).join("")}
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function getAnswers() {
+      const answers = {};
+      for (let i = 1; i <= questions.length; i++) {
+        const selected = document.querySelector(`input[name="q${i}"]:checked`);
+        answers[i] = selected ? Number(selected.value) : null;
+      }
+      return answers;
+    }
+
+    function calculateMean(answers, itemNums) {
+      let sum = 0;
+      let count = 0;
+      itemNums.forEach(i => {
+        if (answers[i] != null) {
+          sum += answers[i];
+          count++;
+        }
+      });
+      return count > 0 ? (sum / count) : null;
+    }
+
+    function calculateScores() {
+      const errorDiv = document.getElementById("error");
+      errorDiv.textContent = "";
+
+      const answers = getAnswers();
+
+      // 檢查是否全數作答
+      const missing = [];
+      for (let i = 1; i <= questions.length; i++) {
+        if (answers[i] == null) missing.push(i);
+      }
+      if (missing.length > 0) {
+        errorDiv.textContent = `請先完成所有題目（尚未作答的題號：${missing.join(", ")}）。`;
+        document.getElementById("results").style.display = "none";
+        return;
+      }
+
+      // 計算各分量表
+      const subscaleScores = {};
+      for (const key in subscales) {
+        subscaleScores[key] = calculateMean(answers, subscales[key].items);
+      }
+
+      // 計算三大教養風格
+      const styleScores = {};
+      for (const key in styles) {
+        styleScores[key] = calculateMean(answers, styles[key].items);
+      }
+
+      // 找出哪一種教養風格最高
+      const styleEntries = Object.entries(styleScores);
+      const highest = styleEntries.reduce((max, cur) =>
+        cur[1] > max[1] ? cur : max
+      );
+      const highestKey = highest[0];
+
+      const styleDescriptions = {
+        authoritative: "在你眼中，父母較多使用「溫暖、講道理、給你表達意見」的方式教養你。",
+        authoritarian: "在你眼中，父母較多使用「嚴厲、責罵或懲罰」的方式教養你。",
+        permissive: "在你眼中，父母較多「比較放任、常讓步或不太堅持紀律」。"
+      };
+
+      // 輸出結果
+      const resultsDiv = document.getElementById("results");
+      let html = `<h2>測驗結果</h2>`;
+
+      html += `
+        <p><strong>分數範圍：</strong>1（幾乎從不） ～ 5（幾乎經常）。分數越高，代表這種教養方式出現得越頻密。</p>
+        <h3>一、三大教養風格平均分</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>教養風格</th>
+              <th>平均分</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="${highestKey === 'authoritative' ? 'highlight' : ''}">
+              <td>${styles.authoritative.label}</td>
+              <td>${styleScores.authoritative.toFixed(2)}</td>
+            </tr>
+            <tr class="${highestKey === 'authoritarian' ? 'highlight' : ''}">
+              <td>${styles.authoritarian.label}</td>
+              <td>${styleScores.authoritarian.toFixed(2)}</td>
+            </tr>
+            <tr class="${highestKey === 'permissive' ? 'highlight' : ''}">
+              <td>${styles.permissive.label}</td>
+              <td>${styleScores.permissive.toFixed(2)}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="note">
+          標成黃色的那一行，是你目前感受到<strong>相對較常出現</strong>的教養風格。
+        </p>
+        <p><strong>解讀說明：</strong>${styleDescriptions[highestKey]}</p>
+      `;
+
+      html += `
+        <h3>二、七個分量表平均分</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>分量表</th>
+              <th>屬於哪一種教養風格</th>
+              <th>題號</th>
+              <th>平均分</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>${subscales.connection.label}</td>
+              <td><span class="tag">${styles.authoritative.label}</span></td>
+              <td>1, 7, 12, 14, 27</td>
+              <td>${subscaleScores.connection.toFixed(2)}</td>
+            </tr>
+            <tr>
+              <td>${subscales.autonomy.label}</td>
+              <td><span class="tag">${styles.authoritative.label}</span></td>
+              <td>3, 9, 18, 21, 22</td>
+              <td>${subscaleScores.autonomy.toFixed(2)}</td>
+            </tr>
+            <tr>
+              <td>${subscales.regulation.label}</td>
+              <td><span class="tag">${styles.authoritative.label}</span></td>
+              <td>5, 11, 25, 29, 31</td>
+              <td>${subscaleScores.regulation.toFixed(2)}</td>
+            </tr>
+            <tr>
+              <td>${subscales.verbal.label}</td>
+              <td><span class="tag">${styles.authoritarian.label}</span></td>
+              <td>13, 16, 23, 30</td>
+              <td>${subscaleScores.verbal.toFixed(2)}</td>
+            </tr>
+            <tr>
+              <td>${subscales.physical.label}</td>
+              <td><span class="tag">${styles.authoritarian.label}</span></td>
+              <td>2, 6, 19, 32</td>
+              <td>${subscaleScores.physical.toFixed(2)}</td>
+            </tr>
+            <tr>
+              <td>${subscales.punitive.label}</td>
+              <td><span class="tag">${styles.authoritarian.label}</span></td>
+              <td>4, 10, 26, 28</td>
+              <td>${subscaleScores.punitive.toFixed(2)}</td>
+            </tr>
+            <tr>
+              <td>${subscales.permissive.label}</td>
+              <td><span class="tag">${styles.permissive.label}</span></td>
+              <td>8, 15, 17, 20, 24</td>
+              <td>${subscaleScores.permissive.toFixed(2)}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p class="note">
+          小提醒：這份問卷反映的是「你主觀的感受」，並不代表父母一定是好或壞，
+          而是幫助你和研究者了解，你在家中感受到的教養氛圍偏向哪一種。
+        </p>
+      `;
+
+      resultsDiv.innerHTML = html;
+      resultsDiv.style.display = "block";
+      resultsDiv.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function resetForm() {
+      document.getElementById("psdqForm").reset();
+      document.getElementById("error").textContent = "";
+      document.getElementById("results").style.display = "none";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // 初始化題目
+    renderQuestions();
+  </script>
+</body>
+</html>
